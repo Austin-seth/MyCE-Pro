@@ -17,6 +17,9 @@ import {
   Users,
   BarChart3,
   Zap,
+  Bell,
+  Goal,
+  File,
 } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
@@ -59,7 +62,7 @@ const data = {
         
         {
           title: "Chat",
-          url: "/chat",
+          url: "/dashboard/chat",
           icon: MessageCircle,
         },
        
@@ -71,17 +74,17 @@ const data = {
         {
           title: "Notifications",
           url: "/dashboard/Notification",
-          icon: Zap,
+          icon: Bell,
         },
         {
           title: "Professions",
           url: "/dashboard/Profession",
-          icon: Zap,
+          icon: Goal,
         },
         {
           title: "Reports",
           url: "/dashboard/Reports",
-          icon: Zap,
+          icon: File,
         },
       ],
     },
@@ -110,15 +113,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" asChild>
+            <SidebarMenuButton size="lg" className="hover:bg-transparent" >
               <Link href="/dashboard">
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <div className="flex aspect-square size-28 items-center justify-center rounded-lg">
                   <Logo size={24} className="text-current" />
-                </div>
-                <div className="grid flex-1 text-left text-sm leading-tight">
-                  <span className="truncate font-medium">Next js</span>
-                  <span className="truncate text-xs">Admin Dashboard</span>
-                </div>
+                </div>              
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
