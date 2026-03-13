@@ -42,7 +42,8 @@ export function NavMain({
   // Check if any subitem is active to determine if parent should be open
   const shouldBeOpen = (item: typeof items[0]) => {
     if (item.isActive) return true
-    return item.items?.some(subItem => pathname === subItem.url) || false
+    if (item.url && pathname.startsWith(item.url)) return true
+    return item.items?.some(subItem => pathname === subItem.url || pathname.startsWith(subItem.url)) || false
   }
 
   return (
@@ -60,7 +61,11 @@ export function NavMain({
               {item.items?.length ? (
                 <>
                   <CollapsibleTrigger asChild>
-                    <SidebarMenuButton tooltip={item.title} className="cursor-pointer">
+                    <SidebarMenuButton
+                      tooltip={item.title}
+                      className="cursor-pointer"
+                      isActive={pathname.startsWith(item.url ?? "")}
+                    >
                       {item.icon && <item.icon />}
                       <span>{item.title}</span>
                       <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
@@ -68,9 +73,13 @@ export function NavMain({
                   </CollapsibleTrigger>
                   <CollapsibleContent>
                     <SidebarMenuSub>
-                      {item.items?.map((subItem) => (
+                      {item.items.map((subItem) => (
                         <SidebarMenuSubItem key={subItem.title}>
-                          <SidebarMenuSubButton asChild className="cursor-pointer" isActive={pathname === subItem.url}>
+                          <SidebarMenuSubButton
+                            asChild
+                            className="cursor-pointer"
+                            isActive={pathname === subItem.url || pathname.startsWith(subItem.url)}
+                          >
                             <Link
                               href={subItem.url}
                               target={(item.title === "Auth Pages" || item.title === "Errors") ? "_blank" : undefined}
@@ -85,7 +94,12 @@ export function NavMain({
                   </CollapsibleContent>
                 </>
               ) : (
-                <SidebarMenuButton asChild tooltip={item.title} className="cursor-pointer" isActive={pathname === item.url}>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={item.title}
+                  className="cursor-pointer"
+                  isActive={pathname.startsWith(item.url ?? "")}
+                >
                   <Link href={item.url}>
                     {item.icon && <item.icon />}
                     <span>{item.title}</span>

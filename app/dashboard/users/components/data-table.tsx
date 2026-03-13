@@ -1,35 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import {
-  ChevronDown,
-  EllipsisVertical,
-  Eye,
-  Pencil,
-  Trash2,
-  Download,
-} from "lucide-react";
-
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -38,295 +12,179 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { UserFormDialog } from "./user-form-dialog";
+import { Input } from "@/components/ui/input";
+import Link from "next/link";
+import { Eye } from "lucide-react";
+import { AppDispatch } from "@/lib/store";
+import { fetchUsers , fetchUsersByRole } from "@/lib/slices/userSlice";
+import React, { useState, useEffect } from "react";
+import { useDispatch } from "react-redux";
 
 interface User {
-  id: number;
-  name: string;
-  email: string;
-  avatar: string;
-  role: string;
-  plan: string;
-  billing: string;
-  status: string;
-  joinedDate: string;
-  lastLogin: string;
-}
-
-interface UserFormValues {
-  name: string;
-  email: string;
-  role: string;
-  plan: string;
-  billing: string;
-  status: string;
+  _id: string;
+  fullName: string | null;
+  emailAddress: string;
+  profession: string | null;
+  licenseNumber: string | number | null;
+  licenseExpiry: string | null;
+  accountStatus: boolean;
 }
 
 interface DataTableProps {
   users: User[];
-  onDeleteUser: (id: number) => void;
-  onEditUser: (user: User) => void;
-  onAddUser: (userData: UserFormValues) => void;
+  pagination: {
+    currentPage: number;
+    itemsPerPage: number;
+    totalPages: number;
+    setCurrentPage: (page: number) => void;
+    setPageSize: (size: number) => void;
+  };
 }
 
-export function DataTable({
-  users,
-  onDeleteUser,
-  onEditUser,
-  onAddUser,
-}: DataTableProps) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
-  const [totalPages, setTotalPages] = useState(Math.ceil(users.length / 10));
+export function DataTable({ users, pagination }: DataTableProps) {
+  const dispatch = useDispatch<AppDispatch>();
 
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [accountStatusFilter, setAccountStatusFilter] = useState<"all" | "active" | "deactivated">("all");
+
+  // Debounce search input (2 sec)
   useEffect(() => {
-    setTotalPages(Math.ceil(users.length / pageSize));
-  }, [users.length, pageSize]);
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-  const handleFilterChange = (filterType: string, value: string) => {
-    console.log(`${filterType}: ${value}`);
-  };
+  // Fetch users whenever page, pageSize, debouncedSearch, or statusFilter changes
+  useEffect(() => {
+    const statusParam =
+      accountStatusFilter === "all" ? undefined : accountStatusFilter;
+    dispatch(
+      fetchUsers({
+        page: pagination.currentPage,
+        limit: pagination.itemsPerPage,
+        search: debouncedSearch,
+        accountStatus: statusParam, // "active" = active, "deactivated" = deactivated, undefined = all
+      })
+    );
+  }, [dispatch, pagination.currentPage, pagination.itemsPerPage, debouncedSearch, accountStatusFilter]);
 
-  const handlePageSizeChange = (value: string) => {
-    const newPageSize = Number(value);
-    const newTotalPages = Math.ceil(users.length / newPageSize);
-    setPageSize(newPageSize);
-    setTotalPages(newTotalPages);
-    if (currentPage > newTotalPages) {
-      setCurrentPage(newTotalPages);
-    }
-    console.log(`Page size changed to ${value}, current page ${currentPage}`);
+  const handlePageSizeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    pagination.setPageSize(Number(e.target.value));
+    pagination.setCurrentPage(1); // Reset to first page
   };
 
   const handlePreviousPage = () => {
-    if (currentPage > 1) {
-      const newPage = currentPage - 1;
-      setCurrentPage(newPage);
-      console.log(`Page changed to ${newPage}`);
-    }
+    if (pagination.currentPage > 1) pagination.setCurrentPage(pagination.currentPage - 1);
   };
 
   const handleNextPage = () => {
-    if (currentPage < totalPages) {
-      const newPage = currentPage + 1;
-      setCurrentPage(newPage);
-      console.log(`Page changed to ${newPage}`);
-      // API Call
-    }
+    if (pagination.currentPage < pagination.totalPages) pagination.setCurrentPage(pagination.currentPage + 1);
   };
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case "Active":
-        return "text-green-600 bg-green-50";
-      case "Pending":
-        return "text-orange-600 bg-orange-50";
-      case "Error":
-        return "text-red-600 bg-red-50";
-      case "Inactive":
-        return "text-gray-600 bg-gray-50";
-      default:
-        return "text-gray-600 bg-gray-50";
-    }
-  };
-
-  const getRoleColor = (role: string) => {
-    switch (role) {
-      case "Admin":
-        return "text-red-600 bg-red-50";
-      case "Editor":
-        return "text-blue-600 bg-blue-50";
-      case "Author":
-        return "text-yellow-600 bg-yellow-50";
-      case "Maintainer":
-        return "text-green-600 bg-green-50";
-      case "Subscriber":
-        return "text-purple-600 bg-purple-50";
-      default:
-        return "text-gray-600 bg-gray-50";
-    }
-  };
+  const getStatusColor = (status: boolean) =>
+    status ? "text-green-600 bg-green-50" : "text-gray-600 bg-gray-50";
 
   return (
     <div className="w-full space-y-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <span></span>
-        <div className="flex items-center space-x-2">
-          <Button variant="outline" className="cursor-pointer">
-            <Download className="mr-2 size-4" />
-            Export
-          </Button>
-          <UserFormDialog onAddUser={onAddUser} />
+      {/* Filters */}
+      <div className="grid gap-2 sm:grid-cols-5 sm:gap-4">
+        {/* Search */}
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">Search by name/email</Label>
+          <Input
+            type="text"
+            placeholder="Type to search..."
+            className="w-full pr-10"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              pagination.setCurrentPage(1);
+            }}
+          />
         </div>
-      </div>
 
-      <div className="grid gap-2 sm:grid-cols-4 sm:gap-4">
+        {/* Account Status */}
         <div className="space-y-2">
-          <Label htmlFor="role-filter" className="text-sm font-medium">
-            Role
-          </Label>
-          <Select onValueChange={(value) => handleFilterChange("role", value)}>
-            <SelectTrigger className="cursor-pointer w-full" id="role-filter">
-              <SelectValue placeholder="Select Role" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Roles</SelectItem>
-              <SelectItem value="Admin">Admin</SelectItem>
-              <SelectItem value="Author">Author</SelectItem>
-              <SelectItem value="Editor">Editor</SelectItem>
-              <SelectItem value="Maintainer">Maintainer</SelectItem>
-              <SelectItem value="Subscriber">Subscriber</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="plan-filter" className="text-sm font-medium">
-            Plan
-          </Label>
-          <Select onValueChange={(value) => handleFilterChange("plan", value)}>
-            <SelectTrigger className="cursor-pointer w-full" id="plan-filter">
-              <SelectValue placeholder="Select Plan" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Plans</SelectItem>
-              <SelectItem value="Basic">Basic</SelectItem>
-              <SelectItem value="Professional">Professional</SelectItem>
-              <SelectItem value="Enterprise">Enterprise</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="status-filter" className="text-sm font-medium">
-            Status
-          </Label>
-          <Select
-            onValueChange={(value) => handleFilterChange("status", value)}
+          <Label className="text-sm font-medium">Account status</Label>
+          <select
+            value={accountStatusFilter}
+            onChange={(e) => {
+              setAccountStatusFilter(e.target.value as "all" | "active" | "deactivated");
+              pagination.setCurrentPage(1);
+            }}
+            className="w-full border rounded px-2 py-1"
           >
-            <SelectTrigger className="cursor-pointer w-full" id="status-filter">
-              <SelectValue placeholder="Select Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="Active">Active</SelectItem>
-              <SelectItem value="Pending">Pending</SelectItem>
-              <SelectItem value="Error">Error</SelectItem>
-              <SelectItem value="Inactive">Inactive</SelectItem>
-            </SelectContent>
-          </Select>
+            <option value="all">All</option>
+            <option value="active">Active</option>
+            <option value="deactivated">Deactivated</option>
+          </select>
+        </div>
+
+        {/* License expiry */}
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">License expiry</Label>
+          <Input type="date" className="w-full pr-10" />
+        </div>
+
+        {/* Registration date */}
+        <div className="space-y-2">
+          <Label className="text-sm font-medium">Registration date</Label>
+          <Input type="date" className="w-full pr-10" />
         </div>
       </div>
 
+      {/* Table */}
       <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>User</TableHead>
-              <TableHead>Role</TableHead>
-              <TableHead>Plan</TableHead>
-              <TableHead>Billing</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>Profession</TableHead>
+              <TableHead>License number</TableHead>
+              <TableHead>License expiry date</TableHead>
+              <TableHead>Account status</TableHead>
               <TableHead>Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {users.length ? (
               users.map((user) => (
-                <TableRow key={user.id}>
+                <TableRow key={user._id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8">
                         <AvatarFallback className="text-xs font-medium">
-                          {user.avatar}
+                          {user.fullName?.[0] || "U"}
                         </AvatarFallback>
                       </Avatar>
                       <div className="flex flex-col">
-                        <span className="font-medium">{user.name}</span>
-                        <span className="text-sm text-muted-foreground">
-                          {user.email}
-                        </span>
+                        <span className="font-medium">{user.fullName || "Unknown"}</span>
+                        <span className="text-sm">{user.emailAddress}</span>
                       </div>
                     </div>
                   </TableCell>
+                  <TableCell>{user.profession || "-"}</TableCell>
+                  <TableCell>{user.licenseNumber || "-"}</TableCell>
+                  <TableCell>{user.licenseExpiry ? new Date(user.licenseExpiry).toLocaleDateString() : "-"}</TableCell>
                   <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className={getRoleColor(user.role)}
-                    >
-                      {user.role}
+                    <Badge className={getStatusColor(user.accountStatus)}>
+                      {user.accountStatus ? "Active" : "Inactive"}
                     </Badge>
                   </TableCell>
                   <TableCell>
-                    <span className="font-medium">{user.plan}</span>
-                  </TableCell>
-                  <TableCell>
-                    <span className="text-sm">{user.billing}</span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant="secondary"
-                      className={getStatusColor(user.status)}
-                    >
-                      {user.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 cursor-pointer"
-                      >
+                    <Link href={`/dashboard/users/${user._id}`}>
+                      <Button variant="ghost" size="icon">
                         <Eye className="size-4" />
-                        <span className="sr-only">View user</span>
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 cursor-pointer"
-                        onClick={() => onEditUser(user)}
-                      >
-                        <Pencil className="size-4" />
-                        <span className="sr-only">Edit user</span>
-                      </Button>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 cursor-pointer"
-                          >
-                            <EllipsisVertical className="size-4" />
-                            <span className="sr-only">More actions</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="cursor-pointer">
-                            View Details
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="cursor-pointer">
-                            Send Email
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="cursor-pointer">
-                            Reset Password
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            variant="destructive"
-                            className="cursor-pointer"
-                            onClick={() => onDeleteUser(user.id)}
-                          >
-                            <Trash2 className="mr-2 size-4" />
-                            Delete User
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+                    </Link>
                   </TableCell>
                 </TableRow>
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={7} className="h-24 text-center">
+                <TableCell colSpan={6} className="h-24 text-center">
                   No results.
                 </TableCell>
               </TableRow>
@@ -335,54 +193,41 @@ export function DataTable({
         </Table>
       </div>
 
-      <div className="flex items-center justify-between space-x-2 py-4">
+      {/* Pagination */}
+      <div className="flex flex-col sm:flex-row items-center justify-between py-4 space-y-2 sm:space-y-0">
         <div className="flex items-center space-x-2">
-          <Label htmlFor="page-size" className="text-sm font-medium">
-            Show
-          </Label>
-          <Select
-            value={pageSize.toString()}
-            onValueChange={handlePageSizeChange}
+          <span className="text-sm">Items per page:</span>
+          <select
+            value={pagination.itemsPerPage}
+            onChange={handlePageSizeChange}
+            className="border rounded px-2 py-1 text-sm"
           >
-            <SelectTrigger className="w-20 cursor-pointer" id="page-size">
-              <SelectValue placeholder={pageSize.toString()} />
-            </SelectTrigger>
-            <SelectContent side="top">
-              <SelectItem value="10">10</SelectItem>
-              <SelectItem value="12">12</SelectItem>
-              <SelectItem value="30">30</SelectItem>
-              <SelectItem value="40">40</SelectItem>
-              <SelectItem value="50">50</SelectItem>
-            </SelectContent>
-          </Select>
+            {[5, 10, 20, 50].map((size) => (
+              <option key={size} value={size}>{size}</option>
+            ))}
+          </select>
         </div>
-        <div className="flex items-center space-x-6 lg:space-x-8">
-          <div className="hidden sm:flex items-center space-x-2">
-            <p className="text-sm font-medium">Page</p>
-            <strong className="text-sm">
-              {currentPage} of {totalPages}
-            </strong>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handlePreviousPage}
-              disabled={currentPage <= 1}
-              className="cursor-pointer"
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleNextPage}
-              disabled={currentPage >= totalPages}
-              className="cursor-pointer"
-            >
-              Next
-            </Button>
-          </div>
+
+        <div className="flex items-center space-x-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePreviousPage}
+            disabled={pagination.currentPage <= 1}
+          >
+            Previous
+          </Button>
+          <span className="text-sm font-medium">
+            Page {pagination.currentPage} of {pagination.totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleNextPage}
+            disabled={pagination.currentPage >= pagination.totalPages}
+          >
+            Next
+          </Button>
         </div>
       </div>
     </div>

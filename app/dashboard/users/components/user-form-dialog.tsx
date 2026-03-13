@@ -1,16 +1,5 @@
 "use client"
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -19,166 +8,92 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Plus } from "lucide-react"
+import { useState } from "react"
 
-interface UserFormDialogProps {
-  onAddUser: (user: {
-    name: string
-    email: string
-    role: string
-    plan: string
-    billing: string
-    status: string
-  }) => void
+interface UserFiltersProps {
+  onFilterChange: (filters: any) => void
 }
 
-export function UserFormDialog({ onAddUser }: UserFormDialogProps) {
-  const [open, setOpen] = useState(false)
-  const [userData, setUserData] = useState({
-    name: "",
-    email: "",
-    role: "",
-    plan: "",
-    billing: "",
+export function UserFormDialog({ onFilterChange }: UserFiltersProps) {
+  const [filters, setFilters] = useState({
+    search: "",
     status: "",
+    activity: "",
+    licenseExpiry: "",
+    registrationDate: "",
   })
 
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    onAddUser(userData)
-    setUserData({
-      name: "",
-      email: "",
-      role: "",
-      plan: "",
-      billing: "",
-      status: "",
-    })
-    setOpen(false)
+  function updateFilters(key: string, value: string) {
+    const updated = { ...filters, [key]: value }
+    setFilters(updated)
+    onFilterChange(updated)
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="cursor-pointer">
-          <Plus className="mr-2 h-4 w-4" />
-          Add New User
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>Add New User</DialogTitle>
-          <DialogDescription>
-            Create a new user account. Click save when you&apos;re done.
-          </DialogDescription>
-        </DialogHeader>
-        <form onSubmit={onSubmit} className="space-y-4">
-          <div>
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Name
-            </label>
-            <Input
-              placeholder="Enter full name"
-              value={userData.name}
-              onChange={(e) => setUserData({ ...userData, name: e.target.value })}
-            />
-          </div>
-          <div>
-            <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-              Email
-            </label>
-            <Input
-              placeholder="Enter email address"
-              value={userData.email}
-              onChange={(e) => setUserData({ ...userData, email: e.target.value })}
-            />
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                Role
-              </label>
-              <Select
-                value={userData.role}
-                onValueChange={(value) => setUserData({ ...userData, role: value })}
-              >
-                <SelectTrigger className="cursor-pointer w-full">
-                  <SelectValue placeholder="Select role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Admin">Admin</SelectItem>
-                  <SelectItem value="Author">Author</SelectItem>
-                  <SelectItem value="Editor">Editor</SelectItem>
-                  <SelectItem value="Maintainer">Maintainer</SelectItem>
-                  <SelectItem value="Subscriber">Subscriber</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                Plan
-              </label>
-              <Select
-                value={userData.plan}
-                onValueChange={(value) => setUserData({ ...userData, plan: value })}
-              >
-                <SelectTrigger className="cursor-pointer w-full">
-                  <SelectValue placeholder="Select plan" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Basic">Basic</SelectItem>
-                  <SelectItem value="Professional">Professional</SelectItem>
-                  <SelectItem value="Enterprise">Enterprise</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                Billing
-              </label>
-              <Select
-                value={userData.billing}
-                onValueChange={(value) => setUserData({ ...userData, billing: value })}
-              >
-                <SelectTrigger className="cursor-pointer w-full">
-                  <SelectValue placeholder="Select billing" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Auto Debit">Auto Debit</SelectItem>
-                  <SelectItem value="UPI">UPI</SelectItem>
-                  <SelectItem value="Paypal">Paypal</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70">
-                Status
-              </label>
-              <Select
-                value={userData.status}
-                onValueChange={(value) => setUserData({ ...userData, status: value })}
-              >
-                <SelectTrigger className="cursor-pointer w-full">
-                  <SelectValue placeholder="Select status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Pending">Pending</SelectItem>
-                  <SelectItem value="Error">Error</SelectItem>
-                  <SelectItem value="Inactive">Inactive</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button type="submit" className="cursor-pointer">
-              Save User
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <div className="grid grid-cols-5 gap-4 mb-4">
+
+      {/* 🔍 Search */}
+      <Input
+        placeholder="Search name, email, profession"
+        value={filters.search}
+        onChange={(e) => updateFilters("search", e.target.value)}
+      />
+
+      {/* Account Status */}
+      <div className="w-2xl">
+      
+      <Select 
+        value={filters.status}
+        onValueChange={(value) => updateFilters("status", value)}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Account Status" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="Active">Active</SelectItem>
+          <SelectItem value="Inactive">Inactive</SelectItem>
+          <SelectItem value="Suspended">Suspended</SelectItem>
+        </SelectContent>
+      </Select>
+      </div>
+
+      {/* Activity Status */}
+      <Select
+        value={filters.activity}
+        onValueChange={(value) => updateFilters("activity", value)}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Activity Status" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="Recently Active">Recently Active</SelectItem>
+          <SelectItem value="Inactive">Inactive</SelectItem>
+        </SelectContent>
+      </Select>
+
+      {/* License Expiry */}
+      <Select
+        value={filters.licenseExpiry}
+        onValueChange={(value) => updateFilters("licenseExpiry", value)}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="License Expiry" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="Valid">Valid</SelectItem>
+          <SelectItem value="Expiring Soon">Expiring Soon</SelectItem>
+          <SelectItem value="Expired">Expired</SelectItem>
+        </SelectContent>
+      </Select>
+
+      {/* Registration Date */}
+      <Input
+        type="date"
+        value={filters.registrationDate}
+        onChange={(e) =>
+          updateFilters("registrationDate", e.target.value)
+        }
+      />
+    </div>
   )
 }

@@ -1,84 +1,49 @@
-"use client"
+"use client";
 
-import { useState } from "react"
-import { StatCards } from "./components/stat-cards"
-import { DataTable } from "./components/data-table"
-
-import initialUsersData from "./data.json"
-
-interface User {
-  id: number
-  name: string
-  email: string
-  avatar: string
-  role: string
-  plan: string
-  billing: string
-  status: string
-  joinedDate: string
-  lastLogin: string
-}
-
-interface UserFormValues {
-  name: string
-  email: string
-  role: string
-  plan: string
-  billing: string
-  status: string
-}
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchUsers } from "@/lib/slices/userSlice";
+import { RootState, AppDispatch } from "@/lib/store";
+import { DataTable } from "./components/data-table";
+import { StatCards } from "./components/stat-cards";
 
 export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>(initialUsersData)
+  const dispatch = useDispatch<AppDispatch>();
+  const { users, pagination, activeUsers, deactivatedUsers , totalUsers, loading } = useSelector((state: RootState) => state.users);
 
-  const generateAvatar = (name: string) => {
-    const names = name.split(" ")
-    if (names.length >= 2) {
-      return `${names[0][0]}${names[1][0]}`.toUpperCase()
-    }
-    return name.substring(0, 2).toUpperCase()
-  }
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  
 
-  const handleAddUser = (userData: UserFormValues) => {
-    const newUser: User = {
-      id: Math.max(...users.map(u => u.id)) + 1,
-      name: userData.name,
-      email: userData.email,
-      avatar: generateAvatar(userData.name),
-      role: userData.role,
-      plan: userData.plan,
-      billing: userData.billing,
-      status: userData.status,
-      joinedDate: new Date().toISOString().split('T')[0],
-      lastLogin: new Date().toISOString().split('T')[0],
-    }
-    setUsers(prev => [newUser, ...prev])
-  }
+  useEffect(() => {
+    dispatch(fetchUsers({ page: currentPage, limit: pageSize,  }));
+  }, [dispatch, currentPage, pageSize]);
 
-  const handleDeleteUser = (id: number) => {
-    setUsers(prev => prev.filter(user => user.id !== id))
-  }
+  const paginationData = {
+    currentPage: pagination?.currentPage ?? currentPage,
+    itemsPerPage: pagination?.itemsPerPage ?? pageSize,
+    totalPages: pagination?.totalPages ?? 1,
+    setCurrentPage: (page: number) => setCurrentPage(page),
+    setPageSize: (size: number) => {
+      setPageSize(size);
+      setCurrentPage(1); // page size change hone par page 1 par reset
+    },
+  };
 
-  const handleEditUser = (user: User) => {
-    // For now, just log the user to edit
-    // In a real app, you'd open an edit dialog
-    console.log("Edit user:", user)
-  }
+  
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="@container/main px-4 lg:px-6">
-        <StatCards />
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">Users</h1>
       </div>
-      
+      <div className="flex items-center justify-between">
+         <StatCards activeUsers={activeUsers} deactivatedUsers={deactivatedUsers} totalUsers={totalUsers} />
+      </div>
       <div className="@container/main px-4 lg:px-6 mt-8 lg:mt-12">
-        <DataTable 
-          users={users}
-          onDeleteUser={handleDeleteUser}
-          onEditUser={handleEditUser}
-          onAddUser={handleAddUser}
-        />
+      
+        <DataTable users={users} pagination={paginationData} />
       </div>
     </div>
-  )
+  );
 }
