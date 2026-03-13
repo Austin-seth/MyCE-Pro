@@ -8,9 +8,9 @@ import {
   CircleUser,
 } from "lucide-react";
 import Link from "next/link";
-import { useDispatch } from 'react-redux';
-import { logout } from '@/lib/slices/authSlice';
-import { useRouter } from 'next/navigation';
+import { useDispatch } from "react-redux";
+import { logout } from "@/lib/slices/authSlice";
+import { useRouter } from "next/navigation";
 
 import { Logo } from "@/components/logo";
 import {
@@ -44,7 +44,7 @@ export function NavUser({
 
   const handleLogout = () => {
     dispatch(logout());
-    router.push('/auth/login');
+    router.push("/auth/login");
   };
 
   return (
@@ -88,26 +88,6 @@ export function NavUser({
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-              <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href="/settings/account">
-                  <CircleUser />
-                  Account
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href="/settings/billing">
-                  <CreditCard />
-                  Billing
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href="/settings/notifications">
-                  <BellDot />
-                  Notifications
-                </Link>
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
               <LogOut />
