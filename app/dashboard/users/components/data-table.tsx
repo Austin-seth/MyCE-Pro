@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import Link from "next/link";
 import { Eye } from "lucide-react";
 import { AppDispatch } from "@/lib/store";
-import { fetchUsers , fetchUsersByRole } from "@/lib/slices/userSlice";
+import { fetchUsers } from "@/lib/slices/userSlice";
 import React, { useState, useEffect } from "react";
 import { useDispatch } from "react-redux";
 

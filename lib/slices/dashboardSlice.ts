@@ -39,7 +39,7 @@ const dashboardSlice = createSlice({
       })
       .addCase(fetchDashboardStats.fulfilled, (state, action) => {
         state.loading = false;
-        state.stats = action.payload.data;
+        state.stats = action.payload;
       })
       .addCase(fetchDashboardStats.rejected, (state, action) => {
         state.loading = false;

@@ -50,11 +50,11 @@ export default function IdPage() {
 
   const [showActionMenu, setShowActionMenu] = useState(false);
 
-  useEffect (() => {
-    if (id) {
+  useEffect(() => {
+    if (id && typeof id === 'string') {
       dispatch(fetchUserById(id));
     }
-  }, [id  ,dispatch])
+  }, [id, dispatch])
   // Dummy user data; aap real API call se replace kar sakte ho
   
   const studySummary: StudySummary = {
@@ -84,22 +84,21 @@ export default function IdPage() {
     const user = {
     id: userDetail?._id || "",
     fullName: userDetail?.fullName || "Unknown",
-    username: userDetail?.username || "",
     email: userDetail?.emailAddress || "",
     profession: userDetail?.profession || "-",
     department: "-", // agar API me nahi hai
     phoneNumber: "-", // agar API me nahi hai
-    licenseNumber: userDetail?.licenseNumber || "-",
+    licenseNumber: userDetail?.licenseNumber?.toString() || "-",
     licenseExpiry: userDetail?.licenseExpiry || "",
     accountStatus: userDetail?.accountStatus ? "Active" : "Inactive",
     lastActivity: userDetail?.lastActivity || "",
     registrationDate: "-", // agar API me nahi hai
     avatarUrl: `https://ui-avatars.com/api/?name=${userDetail?.fullName || "User"}`,
-    totalCourses: userDetail?.totalCourses || 0,  
-    courses : userDetail?.courses || [],
-    completedCourses : userDetail?.completedCourses || 0,
-    totalCEMinutes : userDetail?.totalCEMinutes || 0,
-    certificateUploadCount: userDetail?.certificateUploadCount || 0
+    totalCourses: 0, // Default values since not in API
+    courses: [], // Default empty array
+    completedCourses: 0, // Default value
+    totalCEMinutes: 0, // Default value
+    certificateUploadCount: 0 // Default value
   };
 
 
@@ -248,7 +247,7 @@ export default function IdPage() {
         {/* Courses Card with shade */}
         <div className="bg-white shadow-sm rounded-lg border border-gray-200 p-6 mb-4">
   <h2 className="text-lg font-semibold text-gray-700 mb-4">Course Summary</h2>
-  {user.courses.map((course) => (
+  {user.courses.map((course: any) => (
     <div
       key={course.id}
       className="border-b border-gray-100 pb-4 mb-4 last:border-0 last:mb-0 cursor-pointer hover:bg-gray-50 "

@@ -79,13 +79,6 @@ export function DataTable({
   // Remove internal useState for filters
   // Debounce search handled in Reports.tsx
 
-  // Filters
-  // Debounce search (2s)
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 2000);
-    return () => clearTimeout(timer);
-  }, [search]);
-
   // Reset filters when type changes
   useEffect(() => {
     setSearch("");
