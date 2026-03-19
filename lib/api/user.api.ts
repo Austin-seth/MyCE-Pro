@@ -1,6 +1,6 @@
 import { API } from "./axios";
 
-export const getUsers = async (page = 1, limit = 10, search = "", accountStatus?: "") => {
+export const getUsers = async (page = 1, limit = 10, search = "", accountStatus?: "" | "active" | "deactivated") => {
   try {
     const response = await API.get("/admin/users", {
       params: {

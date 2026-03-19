@@ -4,6 +4,7 @@ import userReducer from './slices/userSlice';
 import notificationReducer from './slices/notificationSlice';
 import professionReducer from './slices/professionSlice';
 import reportsReducer from './slices/reportsSlice';
+import dashboardReducer from './slices/dashboardSlice';
 import chatReducer from './slices/chatSlice';
 export const store = configureStore({
   reducer: {
@@ -12,6 +13,7 @@ export const store = configureStore({
     notification: notificationReducer,
     profession: professionReducer,
     reports: reportsReducer,
+    dashboard: dashboardReducer,
     chat: chatReducer
   },
 });

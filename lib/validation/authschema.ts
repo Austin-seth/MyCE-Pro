@@ -31,7 +31,7 @@ export const updatePasswordSchema = Yup.object({
     .min(6, "Password must contain at least 6 characters.")
     .required("Please enter your password"),
   confirm_password: Yup.string()
-    .oneOf([Yup.ref("password"), null], "Passwords must match")
+    .oneOf([Yup.ref("password")], "Passwords must match")
     .required("Please confirm your password"),
 });
 
@@ -48,7 +48,7 @@ export const changePasswordSchema = Yup.object({
     .min(6, "Password must contain at least 6 characters.")
     .required("Please enter your new password"),
   confirm_password: Yup.string()
-    .oneOf([Yup.ref("password"), null], "Passwords must match")
+    .oneOf([Yup.ref("password")], "Passwords must match")
     .required("Please confirm your new password"),
 });
 
