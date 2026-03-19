@@ -22,15 +22,9 @@ export default function UsersList({
 }: UsersListProps) {
   const [search, setSearch] = useState<string>("");
   const [filter, setFilter] = useState<"all" | Status>("all");
-  const dispatch = useDispatch<AppDispatch>();
-  const { chatRooms, pagination, loading } = useSelector(
-    (state: RootState) => state.chat,
-  );
 
-  useEffect(() => {
-    dispatch(fetchChatRooms({}));
-  }, [dispatch]);
 
+  
   const totalUnread = convos.reduce((acc, c) => acc + c.unread, 0);
 
   const filtered = convos.filter((c) => {
@@ -42,6 +36,8 @@ export default function UsersList({
 
     return matchSearch && matchFilter;
   });
+
+  console.log(filtered,"messages")
 
   return (
     <div className="bg-white border-r border-gray-100 flex flex-col flex-shrink-0">
